@@ -21,14 +21,17 @@ Datos de demo, ficticios. Trabaja en español.
    - Existe con el mismo commit → no la toques. SIN CAMBIOS.
    - Existe con otro commit → actualiza `content` (Odoo guarda la versión anterior en el historial) y pon `draft_summary` = "Sync GitHub <commit>". Cuenta como ACTUALIZADO.
    - Página en Odoo cuyo archivo ya no está en GitHub → no la toques, márcala como POSIBLE BAJA en el registro.
-4b. Ficha del cliente en Odoo (`res.partner` con el mismo nombre que `cliente.yaml`; si no existe, no lo crees: apúntalo en el registro como «sin ficha»).
-   Lista blanca, y nada más: `comercial`, `website`, `x_amazonlink`, `x_categoria_principal` (desde la sección `odoo:` de cliente.yaml) y `comment` (notas internas).
-   - Escribe un campo solo si cliente.yaml trae valor y es distinto del actual. Nunca pongas un campo a vacío.
-   - En `comment`, sustituye solo el bloque entre `<!-- procesos:inicio -->` y `<!-- procesos:fin -->` (añádelo al final si no está; respeta el resto): título «Procesos (sincronizado desde GitHub)», canal, responsable y una lista con enlace a cada página del cliente y su fecha de actualización.
-   - Histórico del cliente: obtén todo el historial de su carpeta con `git log --reverse --date=iso --format='%ad|%h|%s' -- clientes/<cliente>` (y su `HISTORIAL.md` si viene de otra empresa).
-     - En el bloque de `comment`, añade la sección «Historial de cambios» con todas las entradas, la más reciente arriba (fecha, commit, qué cambió).
-     - Carga histórica: si la ficha aún no tiene el bloque (primera sincronización del cliente), publica UNA nota interna «Carga histórica desde GitHub» con todas las entradas en orden, de la más antigua a la más reciente, con su fecha original.
-     - Después, en cada ejecución, publica una nota interna solo con los commits nuevos desde el último que ya figure en el bloque, y con los campos cambiados (antes → después). Si no hay nada nuevo, no escribas.
+4b. Ficha del cliente en Odoo: «Historia del cliente» (`res.partner` con el mismo nombre que `cliente.yaml`; si no existe, no lo crees: apúntalo en el registro como «sin ficha»).
+   Campos de lista blanca, y nada más: `comercial`, `website`, `x_amazonlink`, `x_categoria_principal` (desde la sección `odoo:` de cliente.yaml) y `comment`. Escribe un campo solo si cliente.yaml trae valor y es distinto del actual. Nunca pongas un campo a vacío.
+
+   a) Eventos. Lee `fuentes/<cliente>/` (en Roicos serán consultas a su Odoo, Gmail, calendario y Drive; aquí son exportaciones simuladas) y conviértelo en eventos `{fecha, tipo, título corto, fuente, id}`:
+      crm.csv → Venta; proyectos.csv → Alta / Hito / Próximo hito; incidencias.csv → Incidencia (con estado); reuniones.md → Reunión (con acuerdos); correos.md → Comunicación; informes.md → Entregable; horas.csv → Horas (una entrada por mes); y los commits de `clientes/<cliente>/procesos` → Procesos.
+      Solo resúmenes: nada de importes de facturas, correos literales ni datos personales.
+   b) Estado de hoy, calculado de los eventos: fase (Alta, En marcha, En riesgo si hay incidencias abiertas de más de 7 días o horas de incidencias > 40 % del mes, Baja), cliente desde (fecha de «Ganado»), servicios y plan, gestor, horas del mes y del último trimestre, incidencias abiertas, última reunión con sus acuerdos, próximo hito y enlaces a sus páginas de procesos.
+   c) En `comment`, sustituye solo lo que hay entre `<!-- procesos:inicio -->` y `<!-- procesos:fin -->` (respeta el resto) por un bloque con el título «Historia del cliente», el estado de hoy, una cronología resumida de los últimos 12 meses (una línea por evento, la más reciente arriba) y al final la línea `Última novedad procesada: <fecha> · <id>`.
+   d) Notas en el chatter de la ficha (nota interna):
+      - Si el bloque aún no tiene la línea «Última novedad procesada» → carga histórica: UNA nota «Historia del cliente · desde el inicio» con todos los eventos, agrupados por año, del más antiguo al más reciente, cada uno con su fecha.
+      - Si ya la tiene → solo los eventos con fecha posterior a esa novedad, o con un id que no aparezca en la cronología: UNA nota «Historia del cliente · novedades DD/MM/AAAA» con esos eventos y lo que cambia en el estado (antes → después). Si no hay novedades, no escribas nada.
 5. Registro:
    - Publica una nota (post_message) en la subcategoría del cliente con: fecha y hora (Europa/Madrid), commit del repo, nuevos, actualizados, sin cambios, posibles bajas, fichas actualizadas, errores y enlaces a las páginas.
    - Escribe `registro/AAAA-MM-DD_HHMM.md` con lo mismo y súbelo al repo (commit + push a main). Si el push falla, dilo en el resumen.
