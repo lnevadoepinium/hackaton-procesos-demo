@@ -1,0 +1,1 @@
+- 2026-12-11 cbc4fce Entrada automática de clientes compartidos por otra empresa (demo y plantilla)
