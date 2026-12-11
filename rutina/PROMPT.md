@@ -28,10 +28,15 @@ Datos de demo, ficticios. Trabaja en español.
       crm.csv → Venta; proyectos.csv → Alta / Hito / Próximo hito; incidencias.csv → Incidencia (con estado); reuniones.md → Reunión (con acuerdos); correos.md → Comunicación; informes.md → Entregable; horas.csv → Horas (una entrada por mes); y los commits de `clientes/<cliente>/procesos` → Procesos.
       Solo resúmenes: nada de importes de facturas, correos literales ni datos personales.
    b) Estado de hoy, calculado de los eventos: fase (Alta, En marcha, En riesgo si hay incidencias abiertas de más de 7 días o horas de incidencias > 40 % del mes, Baja), cliente desde (fecha de «Ganado»), servicios y plan, gestor, horas del mes y del último trimestre, incidencias abiertas, última reunión con sus acuerdos, próximo hito y enlaces a sus páginas de procesos.
-   c) En `comment`, sustituye solo lo que hay entre `<!-- procesos:inicio -->` y `<!-- procesos:fin -->` (respeta el resto) por un bloque con el título «Historia del cliente», el estado de hoy, una cronología resumida de los últimos 12 meses (una línea por evento, la más reciente arriba) y al final la línea `Última novedad procesada: <fecha> · <id>`.
-   d) Notas en el chatter de la ficha (nota interna):
-      - Si el bloque aún no tiene la línea «Última novedad procesada» → carga histórica: UNA nota «Historia del cliente · desde el inicio» con todos los eventos, agrupados por año, del más antiguo al más reciente, cada uno con su fecha.
-      - Si ya la tiene → solo los eventos con fecha posterior a esa novedad, o con un id que no aparezca en la cronología: UNA nota «Historia del cliente · novedades DD/MM/AAAA» con esos eventos y lo que cambia en el estado (antes → después). Si no hay novedades, no escribas nada.
+   c) Pestaña de notas (`comment`) = LA FOTO DE HOY. Sustituye solo lo que hay entre `<!-- procesos:inicio -->` y `<!-- procesos:fin -->` (respeta el resto) por:
+      - Título «Historia del cliente» y una línea en cursiva: «Se actualiza sola cada mañana. El detalle de cada día está en el historial de actividad.»
+      - «Estado hoy (DD/MM/AAAA)»: fase, cliente desde, servicios y plan, gestor, horas (mes y trimestre), incidencias abiertas, última reunión y acuerdos, próximo hito y enlaces a sus procesos.
+      - «Últimas novedades»: como máximo 5 líneas, la más reciente arriba, en lenguaje llano.
+      - NO pongas ids, hashes de commit, nombres de repo ni la cronología completa (eso va en el historial).
+      - Al final, un comentario HTML invisible: `<!-- procesado: <fecha última novedad> | <todos los ids procesados separados por comas> -->`.
+   d) Historial de actividad (chatter, nota interna) = EL DIARIO. Sin ids ni hashes visibles; los cambios de procesos se cuentan en llano («Se actualiza el proceso de subida de catálogo: precio mínimo 7,50 €»).
+      - Si el bloque no tiene el comentario `procesado:` → carga histórica: UNA nota «Historia del cliente · desde el inicio» con todos los eventos por año, del más antiguo al más reciente.
+      - Si lo tiene → eventos cuyo id no esté en `procesado:`: UNA nota «Historia del cliente · novedades DD/MM/AAAA» con esos eventos y lo que cambia en el estado (antes → después). Si no hay novedades, no escribas nada.
 5. Registro:
    - Publica una nota (post_message) en la subcategoría del cliente con: fecha y hora (Europa/Madrid), commit del repo, nuevos, actualizados, sin cambios, posibles bajas, fichas actualizadas, errores y enlaces a las páginas.
    - Escribe `registro/AAAA-MM-DD_HHMM.md` con lo mismo y súbelo al repo (commit + push a main). Si el push falla, dilo en el resumen.
