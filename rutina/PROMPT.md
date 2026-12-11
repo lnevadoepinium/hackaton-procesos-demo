@@ -25,7 +25,10 @@ Datos de demo, ficticios. Trabaja en español.
    Lista blanca, y nada más: `comercial`, `website`, `x_amazonlink`, `x_categoria_principal` (desde la sección `odoo:` de cliente.yaml) y `comment` (notas internas).
    - Escribe un campo solo si cliente.yaml trae valor y es distinto del actual. Nunca pongas un campo a vacío.
    - En `comment`, sustituye solo el bloque entre `<!-- procesos:inicio -->` y `<!-- procesos:fin -->` (añádelo al final si no está; respeta el resto): título «Procesos (sincronizado desde GitHub)», canal, responsable y una lista con enlace a cada página del cliente y su fecha de actualización.
-   - Publica una nota interna en la ficha con los campos cambiados (antes → después). Si no cambia nada, no escribas.
+   - Histórico del cliente: obtén todo el historial de su carpeta con `git log --reverse --date=iso --format='%ad|%h|%s' -- clientes/<cliente>` (y su `HISTORIAL.md` si viene de otra empresa).
+     - En el bloque de `comment`, añade la sección «Historial de cambios» con todas las entradas, la más reciente arriba (fecha, commit, qué cambió).
+     - Carga histórica: si la ficha aún no tiene el bloque (primera sincronización del cliente), publica UNA nota interna «Carga histórica desde GitHub» con todas las entradas en orden, de la más antigua a la más reciente, con su fecha original.
+     - Después, en cada ejecución, publica una nota interna solo con los commits nuevos desde el último que ya figure en el bloque, y con los campos cambiados (antes → después). Si no hay nada nuevo, no escribas.
 5. Registro:
    - Publica una nota (post_message) en la subcategoría del cliente con: fecha y hora (Europa/Madrid), commit del repo, nuevos, actualizados, sin cambios, posibles bajas, fichas actualizadas, errores y enlaces a las páginas.
    - Escribe `registro/AAAA-MM-DD_HHMM.md` con lo mismo y súbelo al repo (commit + push a main). Si el push falla, dilo en el resumen.
