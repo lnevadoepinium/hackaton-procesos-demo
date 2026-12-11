@@ -1,0 +1,7 @@
+empresa: epinium
+odoo_conector: Odoo Epinium
+categoria_odoo: "Procesos de clientes (DEMO)"
+prefijo_borrador: "[BORRADOR]"
+clientes:
+  - olivares-del-sur-ficticio
+registro: registro/
