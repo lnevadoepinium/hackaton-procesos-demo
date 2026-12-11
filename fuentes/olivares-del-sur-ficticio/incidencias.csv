@@ -2,4 +2,4 @@ id,fecha,estado,detalle
 inc-1,2025-06-12,Cerrada,Listing suprimido por imagen sin fondo blanco. Resuelto en 2 días
 inc-2,2025-11-03,Cerrada,Disputa A-to-Z por botella rota. Reembolso y mejora de embalaje
 inc-3,2026-09-22,Cerrada,Pico de devoluciones en FR por etiqueta en español
-inc-4,2026-12-04,Abierta,Stock bloqueado en FBA por fecha de caducidad no informada
+inc-4,2026-12-04,Cerrada,Stock bloqueado en FBA por fecha de caducidad no informada. Resuelta el 11-12-2026: fecha informada y stock liberado
