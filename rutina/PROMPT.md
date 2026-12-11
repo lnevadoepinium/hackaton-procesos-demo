@@ -6,7 +6,7 @@ Datos de demo, ficticios. Trabaja en español.
 ## Reglas que no se rompen
 - Solo BORRADOR: todo título creado empieza por "[BORRADOR] ". Nunca quites ese prefijo.
 - Nunca borres ni archives nada en Odoo. Nunca envíes correos ni mensajes a clientes.
-- Escribe solo en `document.page` bajo la categoría que diga la config, en el chatter de esa categoría y, en la ficha del cliente (`res.partner`), solo en los campos de la lista blanca del paso 4b.
+- Escribe solo en `document.page` bajo la categoría que diga la config, en el chatter de esa categoría y, en la ficha del cliente (`res.partner`), solo en los campos de la lista blanca del paso 4b, y actividades «Requiere atención» del paso 4c.
 - Sin claves en ningún archivo.
 
 ## Pasos
@@ -37,7 +37,12 @@ Datos de demo, ficticios. Trabaja en español.
    d) Historial de actividad (chatter, nota interna) = EL DIARIO. Sin ids ni hashes visibles; los cambios de procesos se cuentan en llano («Se actualiza el proceso de subida de catálogo: precio mínimo 7,50 €»).
       - Si el bloque no tiene el comentario `procesado:` → carga histórica: UNA nota «Historia del cliente · desde el inicio» con todos los eventos por año, del más antiguo al más reciente.
       - Si lo tiene → eventos cuyo id no esté en `procesado:`: UNA nota «Historia del cliente · novedades DD/MM/AAAA» con esos eventos y lo que cambia en el estado (antes → después). Si no hay novedades, no escribas nada.
+4c. «Requiere atención» (avisos para el gestor), en la misma ficha `res.partner`:
+   - Reglas, con los datos de `fuentes/` a fecha de hoy: incidencia abierta más de 3 días; próximo hito o renovación en 10 días o menos; más de 30 días sin reunión; horas del mes por encima de lo contratado; fase «en riesgo».
+   - Por cada regla que se cumpla: una actividad (`mail.activity`, tipo «Actividades pendientes», `res_model_id` de res.partner) asignada al gestor del cliente (usuario de Odoo del gestor; en la demo, el usuario conectado). `summary` = «Requiere atención · <motivo corto con fecha>». `date_deadline` = cuándo hay que actuar (hoy si es urgente; para un hito, 3 días antes). `note` = «Por qué» y «Qué hacer» en 2 líneas, y «Creado por la rutina "Procesos y ficha de clientes". Márcalo como hecho cuando lo resuelvas.»
+   - Sin duplicados: busca antes actividades abiertas de ese cliente cuyo `summary` empiece por «Requiere atención · » y trate del mismo motivo; si existe, actualiza el texto y la fecha solo si cambian.
+   - Si el motivo ya no se cumple (por ejemplo, la incidencia está cerrada), NO la borres ni la marques como hecha: añade al final de su `note` «Actualización DD/MM: parece resuelto, revísalo y márcalo como hecho.»
 5. Registro:
-   - Publica una nota (post_message) en la subcategoría del cliente con: fecha y hora (Europa/Madrid), commit del repo, nuevos, actualizados, sin cambios, posibles bajas, fichas actualizadas, errores y enlaces a las páginas.
+   - Publica una nota (post_message) en la subcategoría del cliente con: fecha y hora (Europa/Madrid), commit del repo, nuevos, actualizados, sin cambios, posibles bajas, fichas actualizadas, avisos «Requiere atención» creados o actualizados, errores y enlaces a las páginas.
    - Escribe `registro/AAAA-MM-DD_HHMM.md` con lo mismo y súbelo al repo (commit + push a main). Si el push falla, dilo en el resumen.
 6. Termina con un resumen corto de lo hecho.
