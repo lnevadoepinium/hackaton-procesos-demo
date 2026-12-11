@@ -4,3 +4,7 @@ canal: Amazon Seller (ES, DE)
 responsable: equipo-roicos
 compartir_con: [epinium]
 nota: Cliente inventado para el hackathon. No existe.
+odoo:
+  comercial: "Viña Clara"
+  website: "https://vina-clara.example"
+  x_categoria_principal: "Alimentación > Vinos"

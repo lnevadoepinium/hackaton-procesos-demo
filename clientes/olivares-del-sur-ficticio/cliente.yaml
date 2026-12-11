@@ -3,3 +3,8 @@ empresa: epinium
 canal: Amazon Seller (ES, FR, IT)
 responsable: equipo-demo
 nota: Cliente inventado para el hackathon. No existe.
+odoo:
+  comercial: "Olivares del Sur"
+  website: "https://olivares-del-sur.example"
+  x_amazonlink: "https://www.amazon.es/s?k=olivares+del+sur+ficticio"
+  x_categoria_principal: "Alimentación > Aceites"

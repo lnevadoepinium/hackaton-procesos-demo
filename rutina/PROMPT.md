@@ -6,7 +6,7 @@ Datos de demo, ficticios. Trabaja en español.
 ## Reglas que no se rompen
 - Solo BORRADOR: todo título creado empieza por "[BORRADOR] ". Nunca quites ese prefijo.
 - Nunca borres ni archives nada en Odoo. Nunca envíes correos ni mensajes a clientes.
-- Escribe solo en `document.page` bajo la categoría que diga la config, y en el chatter de esa categoría.
+- Escribe solo en `document.page` bajo la categoría que diga la config, en el chatter de esa categoría y, en la ficha del cliente (`res.partner`), solo en los campos de la lista blanca del paso 4b.
 - Sin claves en ningún archivo.
 
 ## Pasos
@@ -21,7 +21,12 @@ Datos de demo, ficticios. Trabaja en español.
    - Existe con el mismo commit → no la toques. SIN CAMBIOS.
    - Existe con otro commit → actualiza `content` (Odoo guarda la versión anterior en el historial) y pon `draft_summary` = "Sync GitHub <commit>". Cuenta como ACTUALIZADO.
    - Página en Odoo cuyo archivo ya no está en GitHub → no la toques, márcala como POSIBLE BAJA en el registro.
+4b. Ficha del cliente en Odoo (`res.partner` con el mismo nombre que `cliente.yaml`; si no existe, no lo crees: apúntalo en el registro como «sin ficha»).
+   Lista blanca, y nada más: `comercial`, `website`, `x_amazonlink`, `x_categoria_principal` (desde la sección `odoo:` de cliente.yaml) y `comment` (notas internas).
+   - Escribe un campo solo si cliente.yaml trae valor y es distinto del actual. Nunca pongas un campo a vacío.
+   - En `comment`, sustituye solo el bloque entre `<!-- procesos:inicio -->` y `<!-- procesos:fin -->` (añádelo al final si no está; respeta el resto): título «Procesos (sincronizado desde GitHub)», canal, responsable y una lista con enlace a cada página del cliente y su fecha de actualización.
+   - Publica una nota interna en la ficha con los campos cambiados (antes → después). Si no cambia nada, no escribas.
 5. Registro:
-   - Publica una nota (post_message) en la subcategoría del cliente con: fecha y hora (Europa/Madrid), commit del repo, nuevos, actualizados, sin cambios, posibles bajas, errores y enlaces a las páginas.
+   - Publica una nota (post_message) en la subcategoría del cliente con: fecha y hora (Europa/Madrid), commit del repo, nuevos, actualizados, sin cambios, posibles bajas, fichas actualizadas, errores y enlaces a las páginas.
    - Escribe `registro/AAAA-MM-DD_HHMM.md` con lo mismo y súbelo al repo (commit + push a main). Si el push falla, dilo en el resumen.
 6. Termina con un resumen corto de lo hecho.
