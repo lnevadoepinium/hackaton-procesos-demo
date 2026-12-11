@@ -1,0 +1,39 @@
+# Demo: la misma lógica que plantillas/github-actions/sync-clientes-compartidos.yml,
+# pero dentro de este repo (simulacion/repo-roicos → clientes/), sin tokens extra.
+name: Demo - sincronizar clientes compartidos por Roicos
+on:
+  push:
+    branches: [main]
+    paths: ['simulacion/repo-roicos/clientes/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Copiar solo los clientes marcados para epinium
+        run: |
+          set -euo pipefail
+          for dir in simulacion/repo-roicos/clientes/*/; do
+            c=$(basename "$dir"); f="$dir/cliente.yaml"
+            [ -f "$f" ] || continue
+            if grep -Eq '^compartir_con:.*\bepinium\b' "$f"; then
+              mkdir -p "clientes/$c"
+              rsync -a --delete "$dir" "clientes/$c/"
+              git log --date=short --format='- %ad %h %s' -- "$dir" > "clientes/$c/HISTORIAL.md"
+              echo "Compartido: $c"
+            elif [ -d "clientes/$c" ]; then
+              rm -rf "clientes/$c"; echo "Retirado: $c"
+            fi
+          done
+      - name: Commit
+        run: |
+          git config user.name "sync-roicos (demo)"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A clientes
+          git diff --cached --quiet && { echo "Sin cambios"; exit 0; }
+          git commit -m "Sync automático desde repo de Roicos (simulado) @ ${GITHUB_SHA::7}"
+          git push

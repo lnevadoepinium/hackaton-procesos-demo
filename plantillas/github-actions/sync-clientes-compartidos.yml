@@ -1,0 +1,66 @@
+# Va en el repo de la empresa ORIGEN (por ejemplo, Roicos): .github/workflows/sync-clientes-compartidos.yml
+# Copia automáticamente a la empresa destino solo los clientes que tienen
+#   compartir_con: [epinium]
+# en su cliente.yaml. Corre en cada push que toque clientes/ y, una vez a mano, para el histórico.
+# Secretos (Settings > Secrets > Actions), nunca en el código:
+#   DESTINO_TOKEN  token de grano fino con permiso de escritura SOLO en el repo buzón del destino
+# Variables:
+#   DESTINO_REPO   p. ej. epiniumsl/procesos-entrada-roicos
+#   DESTINO        p. ej. epinium
+name: Sincronizar clientes compartidos
+on:
+  push:
+    branches: [main]
+    paths: ['clientes/**']
+  workflow_dispatch:
+    inputs:
+      historico:
+        description: 'Copiar todo el histórico (primera carga)'
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repo origen (con historial completo)
+        uses: actions/checkout@v4
+        with: { path: origen, fetch-depth: 0 }
+      - name: Repo buzón del destino
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.DESTINO_REPO }}
+          token: ${{ secrets.DESTINO_TOKEN }}
+          path: destino
+      - name: Copiar solo los clientes marcados
+        env:
+          DESTINO: ${{ vars.DESTINO }}
+        run: |
+          set -euo pipefail
+          mkdir -p destino/clientes
+          for dir in origen/clientes/*/; do
+            c=$(basename "$dir")
+            f="$dir/cliente.yaml"
+            [ -f "$f" ] || continue
+            if grep -Eq "^compartir_con:.*\b${DESTINO}\b" "$f"; then
+              rsync -a --delete --exclude '.git' "$dir" "destino/clientes/$c/"
+              # Histórico: cada proceso con sus versiones (fecha, commit, mensaje)
+              ( cd origen && git log --date=short --format='- %ad %h %s' -- "clientes/$c" ) > "destino/clientes/$c/HISTORIAL.md"
+              git -C origen rev-parse --short HEAD > "destino/clientes/$c/.origen"
+              echo "Compartido: $c"
+            elif [ -d "destino/clientes/$c" ]; then
+              # Si se deja de compartir, se retira del buzón (la rutina lo marcará como posible baja en Odoo)
+              rm -rf "destino/clientes/$c"
+              echo "Retirado: $c"
+            fi
+          done
+      - name: Subir cambios al buzón
+        run: |
+          cd destino
+          git config user.name "sync-${{ github.repository_owner }}"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && { echo "Sin cambios"; exit 0; }
+          git commit -m "Sync desde ${{ github.repository }}@${GITHUB_SHA::7}"
+          git push

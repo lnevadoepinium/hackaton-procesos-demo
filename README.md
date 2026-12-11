@@ -25,3 +25,13 @@ Lo que ve una empresa no lo ve otra. Se comparte la receta, no los datos.
 4. Crear la categoría de procesos en su Odoo y la rutina programada en su cuenta, apuntando a su repo.
 
 Ninguna rutina tiene el conector ni el repo de otra empresa, así que el aislamiento viene de serie.
+
+## Entrada automática de clientes de otra empresa (sin pasos manuales)
+
+1. En el repo de Roicos, cada cliente que se quiere compartir lleva `compartir_con: [epinium]` en su `cliente.yaml`. Es la única decisión humana, y se toma una vez por cliente.
+2. Una GitHub Action en el repo de Roicos ([plantilla](plantillas/github-actions/sync-clientes-compartidos.yml)) copia en cada push solo esos clientes a un **repo buzón** de Epinium (`procesos-entrada-roicos`), con su `HISTORIAL.md`. La primera vez se lanza a mano y copia todo el histórico.
+3. La rutina de Epinium lee sus repos y sus buzones y crea o actualiza las páginas [BORRADOR] en su Odoo.
+
+Aislamiento: el token de Roicos solo puede escribir en el buzón, Epinium solo ve los clientes marcados y un cliente que se deja de compartir se retira solo.
+
+Demo en este repo: `simulacion/repo-roicos` hace de repo de Roicos y `.github/workflows/sync-demo.yml` hace la copia.
